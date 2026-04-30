@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Color Change</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [style.backgroundColor]="bgColor" class="ion-padding">
+
+  <h2 style="text-align: center; margin: 50px 0 40px; color: white;">Controle de Cores</h2>
+
+  <p style="color: white;">Vermelho: {{ red }}</p>
+  <input type="range" min="0" max="255" [(ngModel)]="red" style="width: 100%; margin-bottom: 25px;">
+
+  <p style="color: white; margin-top: 20px;">Verde: {{ green }}</p>
+  <input type="range" min="0" max="255" [(ngModel)]="green" style="width: 100%; margin-bottom: 25px;">
+
+  <p style="color: white; margin-top: 20px;">Azul: {{ blue }}</p>
+  <input type="range" min="0" max="255" [(ngModel)]="blue" style="width: 100%; margin-bottom: 40px;">
+
+  <button (click)="changeButtonColor()" style="width:100%; padding:15px; margin-bottom:15px; background:#555; color:white; border:none; border-radius:8px;">
+    Botão 1 - Mudar cor do botão
+  </button>
+
+  <button (click)="changeBackgroundColor()" style="width:100%; padding:15px; margin-bottom:30px; background:#555; color:white; border:none; border-radius:8px;">
+    Botão 2 - Mudar fundo da tela
+  </button>
+
+  <button [style.backgroundColor]="buttonColor" style="width:100%; padding:18px; color:white; border:none; border-radius:10px; font-size:18px;">
+    Este botão muda de cor
+  </button>
+
+</ion-content>
