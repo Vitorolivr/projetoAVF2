@@ -1,0 +1,7 @@
+{
+  "name": "meu-app-avaliacao",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

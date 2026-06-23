@@ -1,0 +1,43 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Avaliação Ionic + Firebase</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2>{{ mensagem }}</h2>
+
+  <!-- Formulário -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>{{ editingId ? 'Editar Item' : 'Novo Item' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-input [(ngModel)]="newItem.nome" placeholder="Nome do item" label="Nome" labelPlacement="floating"></ion-input>
+      <ion-textarea [(ngModel)]="newItem.descricao" placeholder="Descrição" label="Descrição" labelPlacement="floating"></ion-textarea>
+      <ion-input type="number" [(ngModel)]="newItem.preco" placeholder="Preço" label="Preço (R$)" labelPlacement="floating"></ion-input>
+
+      <ion-button expand="block" (click)="addOrUpdateItem()" color="primary" class="ion-margin-top">
+        {{ editingId ? 'Atualizar' : 'Adicionar Item' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-button expand="block" (click)="loadFromApi()" color="secondary">
+    🌐 Consumir API REST (JSONPlaceholder)
+  </ion-button>
+
+  <!-- Lista -->
+  <h3>Itens Cadastrados ({{ items.length }})</h3>
+  <ion-list>
+    <ion-item *ngFor="let item of items">
+      <ion-label>
+        <h3>{{ item.nome }}</h3>
+        <p>{{ item.descricao }}</p>
+        <p><strong>R$ {{ item.preco }}</strong></p>
+      </ion-label>
+      <ion-button slot="end" (click)="editItem(item)" color="warning" fill="outline">Editar</ion-button>
+      <ion-button slot="end" (click)="deleteItem(item.id!)" color="danger" fill="outline">Excluir</ion-button>
+    </ion-item>
+  </ion-list>
+</ion-content>
