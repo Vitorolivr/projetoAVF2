@@ -1,73 +1,78 @@
-import { Component, OnInit } from '@angular/core';
-import { IonicModule } from '@ionic/angular';
+import { Component, OnInit, inject, EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-
-interface Item {
-  id?: number;
-  nome: string;
-  descricao: string;
-  preco?: number;
-}
+import { IonicModule, ToastController } from '@ionic/angular';
+import { ItemService } from '../services/item.service';
+import { Item } from '../models/item.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
-  templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
+  templateUrl: './home.page.html',
+  styleUrls: ['./home.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule]
+  imports: [IonicModule, CommonModule]
 })
 export class HomePage implements OnInit {
 
+  private injector = inject(EnvironmentInjector);
+  private itemService = inject(ItemService);
+  private toastCtrl = inject(ToastController);
+  private router = inject(Router);
+
   items: Item[] = [];
-  newItem: Item = { nome: '', descricao: '', preco: 0 };
-  editingId: number | null = null;
-  mensagem = '✅ Avaliação Formadora 4 - Ionic + Firebase (Demo)';
+  isLoading = false;
 
   ngOnInit() {
     this.loadItems();
   }
 
   loadItems() {
-    // Simulando dados (pode vir do Firebase depois)
-    this.items = [
-      { id: 1, nome: 'Produto Exemplo', descricao: 'Descrição de teste', preco: 29.90 }
-    ];
-  }
-
-  addOrUpdateItem() {
-    if (this.editingId !== null) {
-      const index = this.items.findIndex(i => i.id === this.editingId);
-      if (index !== -1) this.items[index] = { ...this.newItem, id: this.editingId };
-    } else {
-      this.newItem.id = Date.now();
-      this.items.push({ ...this.newItem });
-    }
-    this.resetForm();
+    runInInjectionContext(this.injector, () => {
+      this.itemService.getItems().subscribe({
+        next: (data) => {
+          this.items = data;
+        },
+        error: (err) => {
+          console.error('Erro ao carregar itens:', err);
+        }
+      });
+    });
   }
 
   editItem(item: Item) {
-    this.newItem = { ...item };
-    this.editingId = item.id || null;
+    this.router.navigate(['/item-form', item.id]);
   }
 
-  deleteItem(id: number) {
-    if (confirm('Excluir item?')) {
-      this.items = this.items.filter(i => i.id !== id);
+  deleteItem(id: string) {
+    if (confirm('Tem certeza que deseja excluir este item?')) {
+      this.itemService.deleteItem(id).then(() => {
+        this.showToast('Item excluído com sucesso!', 'success');
+      }).catch(err => {
+        console.error(err);
+        this.showToast('Erro ao excluir', 'danger');
+      });
     }
   }
 
-  resetForm() {
-    this.newItem = { nome: '', descricao: '', preco: 0 };
-    this.editingId = null;
+  goToNewItem() {
+    this.router.navigate(['/item-form']);
+  }
+
+  async showToast(message: string, color: string = 'primary') {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      color
+    });
+    await toast.present();
   }
 
   loadFromApi() {
+    this.isLoading = true;
     fetch('https://jsonplaceholder.typicode.com/posts')
       .then(res => res.json())
-      .then(data => {
-        alert(`✅ API REST carregada com sucesso! ${data.length} itens disponíveis.`);
-        console.log('Dados da API:', data);
-      });
+      .then(() => this.showToast('API REST carregada (demo)', 'primary'))
+      .catch(() => this.showToast('Erro na API', 'danger'))
+      .finally(() => this.isLoading = false);
   }
 }

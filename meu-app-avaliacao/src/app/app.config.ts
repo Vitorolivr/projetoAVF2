@@ -7,6 +7,7 @@ import { provideHttpClient } from '@angular/common/http';
 // Firebase
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideFirestore, getFirestore } from '@angular/fire/firestore';
+import { provideStorage, getStorage } from '@angular/fire/storage';   // ← Adicione esta linha
 
 import { environment } from '../environments/environment';
 
@@ -16,6 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideIonicAngular(),
     provideHttpClient(),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
-    provideFirestore(() => getFirestore())
+    provideFirestore(() => getFirestore()),
+    provideStorage(() => getStorage())   // ← Adicione esta linha
   ]
 };

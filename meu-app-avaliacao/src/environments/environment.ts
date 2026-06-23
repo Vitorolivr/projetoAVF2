@@ -1,4 +1,4 @@
-export const environment = {
+export const environment: { production: boolean; firebase: any } = {
   production: false,
   firebase: {
     apiKey: "AIzaSyDx-lEFLtUylL7RT8CVNtySu5de6TGpPJfg",
